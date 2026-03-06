@@ -13,24 +13,34 @@ import org.jetbrains.exposed.sql.lowerCase
 import java.util.*
 
 class TodoRepository : ITodoRepository {
-    override suspend fun getAll(userId: String, search: String): List<Todo> = suspendTransaction {
-        if (search.isBlank()) {
-            TodoDAO
-                .find {
-                    (TodoTable.userId eq UUID.fromString(userId))
-                }
-                .orderBy(TodoTable.createdAt to SortOrder.DESC)
-                .map(::todoDAOToModel)
-        } else {
-            val keyword = "%${search.lowercase()}%"
+    override suspend fun getAll(userId: String, search: String, page: Int, perPage: Int, filterStatus: Boolean?, filterUrgency: String?): Pair<List<Todo>, Long> = suspendTransaction {
+        var query = TodoTable.userId eq UUID.fromString(userId)
 
-            TodoDAO
-                .find {
-                    TodoTable.title.lowerCase() like keyword
-                }
-                .orderBy(TodoTable.title to SortOrder.ASC)
-                .map(::todoDAOToModel)
+        if (search.isNotBlank()) {
+            query = query and (TodoTable.title.lowerCase() like "%${search.lowercase()}%")
         }
+        if (filterStatus != null) {
+            query = query and (TodoTable.isDone eq filterStatus)
+        }
+        if (!filterUrgency.isNullOrBlank()) {
+            query = query and (TodoTable.urgency eq filterUrgency)
+        }
+
+        val totalCount = TodoDAO.find { query }.count()
+
+        val todos = TodoDAO.find { query }
+            .limit(perPage, offset = ((page - 1) * perPage).toLong())
+            .orderBy(TodoTable.createdAt to SortOrder.DESC)
+            .map(::todoDAOToModel)
+
+        Pair(todos, totalCount)
+    }
+
+    override suspend fun getStats(userId: String): Map<String, Long> = suspendTransaction {
+        val total = TodoDAO.find { TodoTable.userId eq UUID.fromString(userId) }.count()
+        val completed = TodoDAO.find { (TodoTable.userId eq UUID.fromString(userId)) and (TodoTable.isDone eq true) }.count()
+        val incomplete = total - completed
+        mapOf("total" to total, "completed" to completed, "incomplete" to incomplete)
     }
 
     override suspend fun getById(todoId: String): Todo? = suspendTransaction {
@@ -49,6 +59,7 @@ class TodoRepository : ITodoRepository {
             title = todo.title
             description = todo.description
             cover = todo.cover
+            urgency = todo.urgency
             isDone = todo.isDone
             createdAt = todo.createdAt
             updatedAt = todo.updatedAt
@@ -70,6 +81,7 @@ class TodoRepository : ITodoRepository {
             todoDAO.title = newTodo.title
             todoDAO.description = newTodo.description
             todoDAO.cover = newTodo.cover
+            todoDAO.urgency = newTodo.urgency
             todoDAO.isDone = newTodo.isDone
             todoDAO.updatedAt = newTodo.updatedAt
             true
@@ -85,5 +97,4 @@ class TodoRepository : ITodoRepository {
         }
         rowsDeleted >= 1
     }
-
 }

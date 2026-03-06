@@ -38,6 +38,7 @@ class UserService(
                     id = user.id,
                     name = user.name,
                     username = user.username,
+                    about = user.about, // Tambahkan ini
                     createdAt = user.createdAt,
                     updatedAt = user.updatedAt,
                 ),
@@ -70,6 +71,7 @@ class UserService(
 
         user.username = request.username
         user.name = request.name
+        user.about = request.about // Tambahkan ini
         val isUpdated = userRepo.update(
             user.id,
             user

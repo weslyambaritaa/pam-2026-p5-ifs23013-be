@@ -26,20 +26,54 @@ class TodoService(
     private val todoRepo: ITodoRepository
 ) {
     // Mengambil semua daftar todo saya
+    // Mengambil semua daftar todo saya dengan Pagination dan Filter
     suspend fun getAll(call: ApplicationCall) {
         val user = ServiceHelper.getAuthUser(call, userRepo)
 
         val search = call.request.queryParameters["search"] ?: ""
+        val page = call.request.queryParameters["page"]?.toIntOrNull() ?: 1
+        val perPage = call.request.queryParameters["perPage"]?.toIntOrNull() ?: 10
+        val statusParam = call.request.queryParameters["isDone"]
+        val filterStatus = when (statusParam) {
+            "true" -> true
+            "false" -> false
+            else -> null
+        }
+        val filterUrgency = call.request.queryParameters["urgency"]
 
-        val todos = todoRepo.getAll(user.id, search)
+        val (todos, total) = todoRepo.getAll(user.id, search, page, perPage, filterStatus, filterUrgency)
 
         val response = DataResponse(
             "success",
             "Berhasil mengambil daftar todo saya",
-            mapOf(Pair("todos", todos))
+            mapOf(
+                "todos" to todos,
+                "total" to total,
+                "page" to page,
+                "perPage" to perPage
+            )
         )
         call.respond(response)
     }
+
+    // Mengambil statistik todo
+    suspend fun getStats(call: ApplicationCall) {
+        val user = ServiceHelper.getAuthUser(call, userRepo)
+        val stats = todoRepo.getStats(user.id)
+
+        val response = DataResponse(
+            "success",
+            "Berhasil mengambil statistik",
+            stats
+        )
+        call.respond(response)
+    }
+
+    // Pada putCover tambahkan field bawaan urgency:
+    // request.urgency = oldTodo.urgency
+
+    // Pada put() tambahkan validasi urgency:
+    // validator.required("urgency", "Urgensi todo tidak boleh kosong")
 
     // Mengambil daftar todo saya dengan id
     suspend fun getById(call: ApplicationCall) {

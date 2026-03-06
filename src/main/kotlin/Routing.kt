@@ -92,6 +92,9 @@ fun Application.configureRouting() {
                 get {
                     todoService.getAll(call)
                 }
+                get("/stats") { // Endpoint Baru
+                    todoService.getStats(call)
+                }
                 post {
                     todoService.post(call)
                 }

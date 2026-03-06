@@ -38,6 +38,7 @@ class UserRepository : IUserRepository {
         userDAO.id.value.toString()
     }
 
+    // (bagian dalam UserRepository.kt fungsi update)
     override suspend fun update(id: String, newUser: User): Boolean = suspendTransaction {
         val userDAO = UserDAO
             .find { UserTable.id eq UUID.fromString(id) }
@@ -49,6 +50,7 @@ class UserRepository : IUserRepository {
             userDAO.username = newUser.username
             userDAO.password = newUser.password
             userDAO.photo = newUser.photo
+            userDAO.about = newUser.about // Tambahan ini
             userDAO.updatedAt = newUser.updatedAt
             true
         } else {
@@ -62,5 +64,7 @@ class UserRepository : IUserRepository {
         }
         rowsDeleted >= 1
     }
+
+
 
 }
