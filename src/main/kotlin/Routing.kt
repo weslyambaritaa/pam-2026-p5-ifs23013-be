@@ -92,7 +92,7 @@ fun Application.configureRouting() {
                 get {
                     todoService.getAll(call)
                 }
-                get("/stats") { // Endpoint Baru
+                get("/stats") { // WAJIB DI ATAS get("/{id}")
                     todoService.getStats(call)
                 }
                 post {
