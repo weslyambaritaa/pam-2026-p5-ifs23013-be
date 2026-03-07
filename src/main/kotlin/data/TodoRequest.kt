@@ -11,8 +11,10 @@ data class TodoRequest(
     var title: String = "",
     var description: String = "",
     var cover: String? = null,
-    var urgency: String = "Low",
     var isDone: Boolean = false,
+
+    // [NEW] Tambahan properti untuk menampung data urgensi dari client
+    var urgency: String = "low"
 ){
     fun toMap(): Map<String, Any?> {
         return mapOf(
@@ -20,8 +22,8 @@ data class TodoRequest(
             "title" to title,
             "description" to description,
             "cover" to cover,
-            "urgency" to urgency,
             "isDone" to isDone,
+            "urgency" to urgency // [NEW] Masukkan ke dalam map
         )
     }
 
@@ -31,9 +33,10 @@ data class TodoRequest(
             title = title,
             description = description,
             cover = cover,
-            urgency = urgency,
             isDone = isDone,
+            urgency = urgency, // [NEW] Teruskan data ke Entity
             updatedAt = Clock.System.now()
         )
     }
+
 }

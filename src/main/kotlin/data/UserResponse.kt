@@ -9,7 +9,8 @@ data class UserResponse(
     var id: String = "",
     var name: String = "",
     var username: String = "",
-    var about: String? = null,
+    var photo: String? = null, // [NEW] Ditambahkan agar Android bisa menerima data foto profil
+    var about: String? = null, // [NEW] Tambahan properti untuk informasi Tentang
     var createdAt: Instant = Clock.System.now(),
     var updatedAt: Instant = Clock.System.now(),
 )

@@ -13,8 +13,11 @@ class TodoDAO(id: EntityID<UUID>) : Entity<UUID>(id) {
     var title by TodoTable.title
     var description by TodoTable.description
     var cover by TodoTable.cover
-    var urgency by TodoTable.urgency
     var isDone by TodoTable.isDone
+
+    // [NEW] Mapping untuk kolom level urgensi
+    var urgency by TodoTable.urgency
+
     var createdAt by TodoTable.createdAt
     var updatedAt by TodoTable.updatedAt
 }

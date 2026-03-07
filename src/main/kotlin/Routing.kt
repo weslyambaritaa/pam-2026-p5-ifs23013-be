@@ -50,7 +50,7 @@ fun Application.configureRouting() {
 
     routing {
         get("/") {
-            call.respondText("API telah berjalan. Dibuat oleh Abdullah Ubaid.")
+            call.respondText("API telah berjalan. Dibuat oleh Moses Simangunsong.")
         }
 
         // Route Auth
@@ -92,8 +92,9 @@ fun Application.configureRouting() {
                 get {
                     todoService.getAll(call)
                 }
-                get("/stats") { // WAJIB DI ATAS get("/{id}")
-                    todoService.getStats(call)
+                // [NEW] Route untuk mengambil summary (harus di atas route /{id})
+                get("/summary") {
+                    todoService.getSummary(call)
                 }
                 post {
                     todoService.post(call)

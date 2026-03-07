@@ -10,7 +10,9 @@ data class AuthRequest(
     var username: String = "",
     var password: String = "",
     var newPassword: String = "",
-    var about: String? = null,
+
+    // [NEW] Tambahan properti untuk menangkap informasi Tentang
+    var about: String? = null
 ){
     fun toMap(): Map<String, Any?> {
         return mapOf(
@@ -18,7 +20,7 @@ data class AuthRequest(
             "username" to username,
             "password" to password,
             "newPassword" to newPassword,
-            "about" to about
+            "about" to about // [NEW] Sertakan ke dalam map
         )
     }
 
@@ -27,7 +29,7 @@ data class AuthRequest(
             name = name,
             username = username,
             password = password,
-            about = about,
+            about = about, // [NEW] Teruskan ke Entity User
             updatedAt = Clock.System.now()
         )
     }

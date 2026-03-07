@@ -13,6 +13,8 @@ data class User(
     var username: String,
     var password: String,
     var photo: String? = null,
+
+    // [NEW] Tambahan properti untuk menampung informasi Tentang
     var about: String? = null,
 
     @Contextual

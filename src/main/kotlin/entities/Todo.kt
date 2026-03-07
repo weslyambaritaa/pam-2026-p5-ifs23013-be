@@ -14,7 +14,9 @@ data class Todo(
     var description: String,
     var isDone: Boolean = false,
     var cover: String?,
-    var urgency: String = "Low",
+
+    // [NEW] Tambahan properti untuk level urgensi dengan default value "low"
+    var urgency: String = "low",
 
     @Contextual
     val createdAt: Instant = Clock.System.now(),

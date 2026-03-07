@@ -25,55 +25,38 @@ class TodoService(
     private val userRepo: IUserRepository,
     private val todoRepo: ITodoRepository
 ) {
-    // Mengambil semua daftar todo saya
-    // Mengambil semua daftar todo saya dengan Pagination dan Filter
+    // [NEW] Mengambil ringkasan statistik todo untuk halaman Home
+    suspend fun getSummary(call: ApplicationCall) {
+        val user = ServiceHelper.getAuthUser(call, userRepo)
+        val summary = todoRepo.getSummary(user.id)
+
+        val response = DataResponse(
+            "success",
+            "Berhasil mengambil ringkasan todo saya",
+            mapOf("summary" to summary)
+        )
+        call.respond(response)
+    }
+
+    // [MODIFIED] Mengambil semua daftar todo saya dengan pagination dan filter
     suspend fun getAll(call: ApplicationCall) {
         val user = ServiceHelper.getAuthUser(call, userRepo)
 
         val search = call.request.queryParameters["search"] ?: ""
         val page = call.request.queryParameters["page"]?.toIntOrNull() ?: 1
         val perPage = call.request.queryParameters["perPage"]?.toIntOrNull() ?: 10
-        val statusParam = call.request.queryParameters["isDone"]
-        val filterStatus = when (statusParam) {
-            "true" -> true
-            "false" -> false
-            else -> null
-        }
-        val filterUrgency = call.request.queryParameters["urgency"]
+        val filter = call.request.queryParameters["filter"] ?: "semua"
+        val urgency = call.request.queryParameters["urgency"] ?: ""
 
-        val (todos, total) = todoRepo.getAll(user.id, search, page, perPage, filterStatus, filterUrgency)
+        val todos = todoRepo.getAll(user.id, search, page, perPage, filter, urgency)
 
         val response = DataResponse(
             "success",
             "Berhasil mengambil daftar todo saya",
-            mapOf(
-                "todos" to todos,
-                "total" to total,
-                "page" to page,
-                "perPage" to perPage
-            )
+            mapOf("todos" to todos)
         )
         call.respond(response)
     }
-
-    // Mengambil statistik todo
-    suspend fun getStats(call: ApplicationCall) {
-        val user = ServiceHelper.getAuthUser(call, userRepo)
-        val stats = todoRepo.getStats(user.id)
-
-        val response = DataResponse(
-            "success",
-            "Berhasil mengambil statistik",
-            stats
-        )
-        call.respond(response)
-    }
-
-    // Pada putCover tambahkan field bawaan urgency:
-    // request.urgency = oldTodo.urgency
-
-    // Pada put() tambahkan validasi urgency:
-    // validator.required("urgency", "Urgensi todo tidak boleh kosong")
 
     // Mengambil daftar todo saya dengan id
     suspend fun getById(call: ApplicationCall) {
@@ -152,6 +135,7 @@ class TodoService(
         request.title = oldTodo.title
         request.description = oldTodo.description
         request.isDone = oldTodo.isDone
+        request.urgency = oldTodo.urgency // [NEW] Pastikan urgency tetap tersimpan
 
         val isUpdated = todoRepo.update(
             user.id,

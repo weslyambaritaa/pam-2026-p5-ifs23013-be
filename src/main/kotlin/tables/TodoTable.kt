@@ -8,8 +8,11 @@ object TodoTable : UUIDTable("todos") {
     val title = varchar("title", 100)
     val description = text("description")
     val cover = text("cover").nullable()
-    val urgency = varchar("urgency", 20).default("Low")
     val isDone = bool("is_done")
+
+    // [NEW] Tambahan kolom untuk fitur level urgensi
+    val urgency = varchar("urgency", 20).default("low")
+
     val createdAt = timestamp("created_at")
     val updatedAt = timestamp("updated_at")
 }

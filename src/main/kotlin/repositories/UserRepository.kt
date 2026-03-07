@@ -31,6 +31,7 @@ class UserRepository : IUserRepository {
             name = user.name
             username = user.username
             password = user.password
+            about = user.about // [NEW] Simpan data about saat pembuatan akun
             createdAt = user.createdAt
             updatedAt = user.updatedAt
         }
@@ -38,7 +39,6 @@ class UserRepository : IUserRepository {
         userDAO.id.value.toString()
     }
 
-    // (bagian dalam UserRepository.kt fungsi update)
     override suspend fun update(id: String, newUser: User): Boolean = suspendTransaction {
         val userDAO = UserDAO
             .find { UserTable.id eq UUID.fromString(id) }
@@ -50,7 +50,10 @@ class UserRepository : IUserRepository {
             userDAO.username = newUser.username
             userDAO.password = newUser.password
             userDAO.photo = newUser.photo
-            userDAO.about = newUser.about // Tambahan ini
+
+            // [NEW] Update informasi Tentang
+            userDAO.about = newUser.about
+
             userDAO.updatedAt = newUser.updatedAt
             true
         } else {
@@ -64,7 +67,5 @@ class UserRepository : IUserRepository {
         }
         rowsDeleted >= 1
     }
-
-
 
 }
