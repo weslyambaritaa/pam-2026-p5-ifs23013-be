@@ -1,5 +1,5 @@
 ## Global Variabel
-#@BaseUrl = https://pam-2026-p5-ifs23013-be.delcom.org:8080
+#@BaseUrl = https://pam-2026-p5-ifs23038-be.samuelsbrn.site:8080/
 @BaseUrl = http://127.0.0.1:8000
 
 ### ---------------------------------------
@@ -12,8 +12,8 @@ POST {{BaseUrl}}/auth/register
 Content-Type: application/json
 
 {
-  "name": "Tester",
-  "username": "tester",
+  "name": "Wesly",
+  "username": "wesly",
   "password": "tester"
 }
 

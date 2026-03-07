@@ -7,6 +7,7 @@ import org.delcom.helpers.todoDAOToModel
 import org.delcom.tables.TodoTable
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.like // TAMBAHAN IMPORT UNTUK ERROR "like"
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.lowerCase
@@ -29,7 +30,8 @@ class TodoRepository : ITodoRepository {
         val totalCount = TodoDAO.find { query }.count()
 
         val todos = TodoDAO.find { query }
-            .limit(perPage, offset = ((page - 1) * perPage).toLong())
+            .limit(perPage) // PERBAIKAN: Pisahkan limit dan offset
+            .offset(((page - 1) * perPage).toLong()) // PERBAIKAN: Pisahkan limit dan offset
             .orderBy(TodoTable.createdAt to SortOrder.DESC)
             .map(::todoDAOToModel)
 
